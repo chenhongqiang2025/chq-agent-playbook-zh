@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>术语表 · 智能体实战手册 · CHQ</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>body{background:linear-gradient(180deg,rgba(10,22,38,.72),rgba(10,22,38,.9)),url("../assets/img/bg-content.jpg") center/cover no-repeat fixed var(--bg);}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="../main.html">← 返回手册</a></li>
+    <li><a href="sources.html">来源与致谢</a></li>
+    <li><a href="glossary.html">术语表</a></li>
+    <li><a href="legal.html">改编与版权说明</a></li>
+    <li><a href="javascript:CHQAuth.logout()">退出登录</a></li>
+  </ol>
+</nav>
+<main>
+<header class="page">
+  <h1>术语表</h1>
+  <p class="sub">手册中使用的中英对照术语。</p>
+</header>
+
+<section class="card">
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>中文</th><th>英文</th><th>缩写</th><th>工作定义</th></tr></thead>
+    <tbody>
+      <tr><td>智能体形态</td><td>Agent-shaped</td><td>—</td><td>既能发挥模型推理能力、又能带来真实业务影响的用例特征。</td></tr>
+      <tr><td>智能体需求文档</td><td>Agent Requirement Document</td><td>ARD</td><td>PRD 的智能体扩展版：问题、范围、护栏、评测、治理、角色与排期。</td></tr>
+      <tr><td>模型上下文协议</td><td>Model Context Protocol</td><td>MCP</td><td>把智能体接入企业系统的服务，按源系统归类。</td></tr>
+      <tr><td>智能体运行时</td><td>Agent runtime</td><td>—</td><td>智能体与工具执行的沙箱环境；含隔离、凭据、网络。</td></tr>
+      <tr><td>评测体系</td><td>Evaluations</td><td>Evals</td><td>用于对照标准衡量智能体表现的数据集、评分器与基架。</td></tr>
+      <tr><td>黄金数据集</td><td>Golden dataset</td><td>—</td><td>带输入与预期输出的真实案例集，作为爬山基线。</td></tr>
+      <tr><td>爬山式迭代</td><td>Hillclimbing</td><td>—</td><td>迭代打磨提示词、工具与技能，直到基准达到验收线。</td></tr>
+      <tr><td>生产影子模式</td><td>Production shadow mode</td><td>—</td><td>与现有流程并行跑真实案例但不生效，用于建立信心并暴露问题。</td></tr>
+      <tr><td>人机协同复核</td><td>Human-in-the-loop</td><td>HITL</td><td>高风险或不可逆操作上的人工复核关卡。</td></tr>
+      <tr><td>权限边界</td><td>Entitlements</td><td>—</td><td>智能体可读、可写、以及必须留人工的系统与数据范围。</td></tr>
+      <tr><td>业务直接责任人</td><td>Directly Responsible Individual</td><td>DRI</td><td>拥有争议案件最终裁决权的业务负责人。</td></tr>
+      <tr><td>业务领域专家</td><td>Subject Matter Expert</td><td>SME</td><td>复核输出、贡献领域知识与边缘案例的专家。</td></tr>
+      <tr><td>标准作业程序</td><td>Standard Operating Procedure</td><td>SOP</td><td>智能体与人员遵循的成文现状流程。</td></tr>
+      <tr><td>盲测保留集</td><td>Held-out set</td><td>—</td><td>不参与爬山、用于发布前校验以防过拟合的封存案例。</td></tr>
+      <tr><td>评分器</td><td>Grader</td><td>—</td><td>代码检查或模型评分标准；按错误代价加权。</td></tr>
+      <tr><td>升级上报链路</td><td>Escalation path</td><td>—</td><td>智能体无法处理的个案转交人工或其他系统的路径。</td></tr>
+      <tr><td>运维手册</td><td>Runbook</td><td>—</td><td>上线智能体的运营、升级与回滚流程。</td></tr>
+      <tr><td>行为漂移</td><td>Drift</td><td>—</td><td>线上输出分布随时间的变化，配告警监测。</td></tr>
+      <tr><td>补偿性控制</td><td>Compensating controls</td><td>—</td><td>多层防御（双人复核、对账、认证），使单点漏检不穿透到最终结果。</td></tr>
+      <tr><td>检查关卡</td><td>Checkpoint</td><td>—</td><td>把候选用例向前、暂缓、转向或放回需求池的门禁。</td></tr>
+      <tr><td>验收标准</td><td>Acceptance criteria</td><td>—</td><td>上线前审批方据此判定智能体的书面锁定门槛。</td></tr>
+      <tr><td>上线决断</td><td>Go / No-go</td><td>—</td><td>基于证据的最终放行或搁置决定。</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="foot">
+  <b>Copyright © 2026 CHQ Company. All rights reserved.</b><br>
+  整理与架构：Richard Chen · 中英对照术语，供内部交付参考。
+</div>
+</main>
+</div>
+<script src="../assets/js/auth.js"></script>
+<script>CHQAuth.requireAuth();</script>
+</body>
+</html>
