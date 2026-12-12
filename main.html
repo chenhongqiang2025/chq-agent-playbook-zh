@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="五阶段十三步，把一个业务构想推进为生产级 AI 智能体；基于 Anthropic 公开前线工程指南结构化编译。">
+<title>从构想到投产 · AI 智能体工程落地实战手册 · CHQ</title>
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  body{background:
+    linear-gradient(180deg,rgba(10,22,38,.72),rgba(10,22,38,.9)),
+    url("assets/img/bg-content.jpg") center/cover no-repeat fixed var(--bg);}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<nav class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#overview">总览</a></li>
+    <li><a href="#phase1">阶段一 · 优先级排序</a></li>
+    <li><a href="#phase2">阶段二 · 发现与设计</a></li>
+    <li><a href="#phase3">阶段三 · 构建与实证</a></li>
+    <li><a href="#phase4">阶段四 · 上线</a></li>
+    <li><a href="#phase5">阶段五 · 持续运营</a></li>
+    <li><a href="#assets">可复用资产</a></li>
+    <li><a href="appendix/sources.html">来源与致谢</a></li>
+    <li><a href="appendix/glossary.html">术语表</a></li>
+    <li><a href="appendix/legal.html">改编与版权说明</a></li>
+    <li><a href="javascript:CHQAuth.logout()">退出登录</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="page">
+  <h1>从构想到投产：AI 智能体工程落地实战手册</h1>
+  <p class="sub">五阶段、十三步，把单个智能体从业务构想一路推进到大型企业的生产环境。本手册基于 Anthropic 公开的前线部署工程（FDE）流程做结构化编译；原文著作权归原作者与 Anthropic 所有。</p>
+  <div class="badges">
+    <span class="badge gold">手册版本 v1.0</span>
+    <span class="badge blue">5 阶段 · 13 步</span>
+    <span class="badge green">编译版</span>
+    <span class="badge">企业交付参考</span>
+  </div>
+  <div class="notice blue">来源：<a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents" target="_blank" rel="noopener">How Anthropic's engineers turn ideas into AI agents</a> · 作者：Abby Sticha &amp; Anthropic FDE 团队 · 发布于 2026-12-07。本页图表为重绘示意，非原图。</div>
+</header>
+
+<!-- ============ 总览 ============ -->
+<section class="card" id="overview">
+  <h2>总览</h2>
+  <p>一个可运行的原型往往几天就能搭出来。但要把原型推进到生产环境——尤其是强监管行业——所需的时间通常远多于此，而且大部分功夫花在智能体<em>周边</em>的配套工作上，而非智能体本身：接入它要读写的系统、业务专家投入时间复核结果、以及对出问题后果负责的风控与合规干系人签核。</p>
+  <p>缺乏清晰方法论时，各干系人对"该做什么""上线前要拿出哪些证据"的预期彼此脱节，问题往往拖到后期才爆发：数据访问缺位、验收基准线不断变动、直到上线前一周才第一次发起安全评审。一套可复用的手册能让团队提前预判这些卡点，保持向投产推进的节奏。</p>
+  <p>下述方法分为 <b>五个阶段、十三个步骤</b>。新用例沿流程推进；平台建成后，每个新智能体都在同一套底座上从第 1 步重新启动。</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 900 300" role="img" aria-label="从构想到上线及持续运维的构建闭环">
+      <defs>
+        <marker id="arr1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9FB4C8"/></marker>
+      </defs>
+      <g font-family="system-ui,sans-serif" font-size="13" fill="#D8E6F2">
+        <text x="20" y="60" fill="#FFFFFF" font-weight="700">构想</text>
+        <line x1="70" y1="55" x2="170" y2="55" stroke="#9FB4C8" stroke-width="2" marker-end="url(#arr1)"/>
+        <text x="190" y="60">01 优先级</text>
+        <line x1="300" y1="55" x2="380" y2="55" stroke="#9FB4C8" stroke-width="2" marker-end="url(#arr1)"/>
+        <text x="395" y="60">02–05 发现与设计</text>
+        <line x1="560" y1="55" x2="600" y2="55" stroke="#9FB4C8" stroke-width="2" marker-end="url(#arr1)"/>
+        <text x="615" y="60">06–10 构建</text>
+        <line x1="700" y1="55" x2="730" y2="55" stroke="#9FB4C8" stroke-width="2" marker-end="url(#arr1)"/>
+        <text x="745" y="60">11 上线</text>
+        <line x1="810" y1="55" x2="850" y2="55" stroke="#E8B86D" stroke-width="2" marker-end="url(#arr1)"/>
+        <text x="720" y="105" fill="#E8B86D" font-weight="700">12–13 持续运营 · 进行中</text>
+      </g>
+      <g font-family="system-ui,sans-serif" font-size="12" fill="#9FB4C8">
+        <path d="M240,150 C240,230 660,230 660,150" fill="none" stroke="#4FC3F7" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arr1)"/>
+        <text x="300" y="215">构建闭环：每个新用例在同一平台上从第 1 步重新开始</text>
+      </g>
+      <g fill="#1B3A57" stroke="rgba(255,255,255,.18)">
+        <rect x="180" y="135" width="120" height="34" rx="8"/>
+        <rect x="380" y="135" width="150" height="34" rx="8"/>
+        <rect x="600" y="135" width="120" height="34" rx="8"/>
+      </g>
+      <g font-family="system-ui,sans-serif" font-size="12" fill="#FFFFFF">
+        <text x="200" y="157">优先级排序</text>
+        <text x="395" y="157">发现与设计</text>
+        <text x="615" y="157">构建</text>
+      </g>
+    </svg>
+    <figcaption><b>图 1（重绘）。</b>从构想到上线及持续运维的构建闭环；下一个用例在共享平台上回到第 1 步。</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 阶段一 ============ -->
+<section class="card" id="phase1">
+  <div class="phase-head">
+    <span class="phase-tag">阶段一</span>
+    <h2>优先级排序</h2>
+    <p class="phase-sub">判断这项工作是否具备智能体形态、是否值得构建、以及组织是否做好了开建准备。</p>
+  </div>
+
+  <div class="step" id="step01">
+    <div class="step-top"><span class="step-num">01</span><h3>选定用例</h3></div>
+    <p>多数企业积压的智能体用例少则数十、多则数百。FDE 团队的第一项工作，是把需求池收窄到既高价值、又可开工的用例。每个候选用例通过两道检查关卡，分流到四条路径之一；只有双关卡都通过，才进入阶段二。</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 900 430" role="img" aria-label="两道优先级检查关卡与四条分流路径">
+        <defs>
+          <marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9FB4C8"/></marker>
+        </defs>
+        <g font-family="system-ui,sans-serif" font-size="12" fill="#D8E6F2">
+          <rect x="20" y="180" width="150" height="70" rx="10" fill="#10243A" stroke="rgba(255,255,255,.18)"/>
+          <text x="35" y="208" fill="#FFFFFF" font-weight="700">候选用例</text>
+          <text x="35" y="228">来自客户或需求池</text>
+          <line x1="170" y1="215" x2="230" y2="215" stroke="#9FB4C8" marker-end="url(#arr2)"/>
+          <rect x="235" y="185" width="170" height="60" rx="10" fill="#16304A" stroke="#E8B86D"/>
+          <text x="250" y="210" fill="#FFFFFF">检查点 1</text>
+          <text x="250" y="228">是否具备智能体形态？</text>
+          <line x1="405" y1="200" x2="470" y2="120" stroke="#9FB4C8" marker-end="url(#arr2)"/>
+          <text x="420" y="150" fill="#34d399">是</text>
+          <rect x="475" y="90" width="170" height="60" rx="10" fill="#16304A" stroke="#E8B86D"/>
+          <text x="490" y="115" fill="#FFFFFF">检查点 2</text>
+          <text x="490" y="133">是否已具备开工条件？</text>
+          <line x1="645" y1="110" x2="710" y2="110" stroke="#9FB4C8" marker-end="url(#arr2)"/>
+          <text x="660" y="98" fill="#34d399">就绪</text>
+          <rect x="715" y="80" width="165" height="60" rx="10" fill="#E8835A"/>
+          <text x="730" y="105" fill="#FFFFFF" font-weight="700">构建</text>
+          <text x="730" y="125" fill="#FFFFFF">进入发现与设计</text>
+          <line x1="560" y1="150" x2="560" y2="185" stroke="#9FB4C8" marker-end="url(#arr2)"/>
+          <text x="570" y="175" fill="#f87171">尚未</text>
+          <rect x="475" y="190" width="170" height="50" rx="10" fill="#1B3A57" stroke="rgba(255,255,255,.18)"/>
+          <text x="490" y="212" fill="#FFFFFF">暂缓 Delay</text>
+          <text x="490" y="229">补齐缺口前留在路线图上</text>
+          <line x1="405" y1="230" x2="470" y2="310" stroke="#9FB4C8" marker-end="url(#arr2)"/>
+          <text x="420" y="285" fill="#f87171">否</text>
+          <rect x="475" y="290" width="170" height="60" rx="10" fill="#16304A" stroke="#E8B86D"/>
+          <text x="490" y="315" fill="#FFFFFF">检查点 2</text>
+          <text x="490" y="333">是否已具备开工条件？</text>
+          <line x1="645" y1="310" x2="710" y2="290" stroke="#9FB4C8" marker-end="url(#arr2)"/>
+          <text x="660" y="280" fill="#34d399">就绪</text>
+          <rect x="715" y="260" width="165" height="55" rx="10" fill="#1B3A57" stroke="rgba(79,195,247,.4)"/>
+          <text x="730" y="283" fill="#FFFFFF">转向 Redirect</text>
+          <text x="730" y="300" fill="#D8E6F2">其他工具（产品 / 代码 / API）</text>
+          <line x1="560" y1="350" x2="560" y2="380" stroke="#9FB4C8" marker-end="url(#arr2)"/>
+          <text x="570" y="372" fill="#f87171">尚未</text>
+          <rect x="475" y="385" width="170" height="40" rx="10" fill="#1B3A57" stroke="rgba(255,255,255,.18)"/>
+          <text x="490" y="410" fill="#FFFFFF">放回 Backlog · 随模型与就绪度变化再评估</text>
+        </g>
+      </svg>
+      <figcaption><b>图 2（重绘）。</b>两道检查关卡与四条去向：构建、暂缓、转向、需求池。</figcaption>
+    </figure>
+
+    <h3>检查点 1：该用例是否具备智能体形态？</h3>
+    <p>优秀的智能体型用例，既要能发挥模型的推理能力，又要能带来实打实的业务影响。先排除更简单的方案：现有产品或许已能覆盖；ML 模型更适合预测，运筹求解器更适合优化，纯代码适合确定性工作流，单次 API 调用适合一遍过的分类或摘要。现实流程多为混合形态，因此要逐步骤判断。</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 900 330" role="img" aria-label="确定性工作流与高判断力智能体对比">
+        <defs>
+          <marker id="arr3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9FB4C8"/></marker>
+        </defs>
+        <g font-family="system-ui,sans-serif" font-size="12" fill="#D8E6F2">
+          <text x="40" y="34" fill="#FFFFFF" font-weight="700">确定性流程</text>
+          <text x="40" y="52" fill="#9FB4C8">传统自动化或确定性代码</text>
+          <g fill="#1B3A57" stroke="rgba(255,255,255,.18)">
+            <rect x="40" y="70" width="220" height="38" rx="8"/><rect x="40" y="120" width="220" height="38" rx="8"/>
+            <rect x="40" y="170" width="220" height="38" rx="8"/><rect x="40" y="220" width="220" height="38" rx="8"/>
+            <rect x="40" y="270" width="220" height="38" rx="8" fill="#E8835A"/>
+          </g>
+          <g fill="#FFFFFF">
+            <text x="60" y="94">1. 任务到达</text><text x="60" y="144">2. 拉取数据</text>
+            <text x="60" y="194">3. 套用规则</text><text x="60" y="244">4. 计算结果</text>
+            <text x="60" y="294">5. 交付输出</text>
+          </g>
+          <g stroke="#9FB4C8" marker-end="url(#arr3)">
+            <line x1="150" y1="108" x2="150" y2="118"/><line x1="150" y1="158" x2="150" y2="168"/>
+            <line x1="150" y1="208" x2="150" y2="218"/><line x1="150" y1="258" x2="150" y2="268"/>
+          </g>
+          <text x="40" y="323" fill="#9FB4C8">每次都是同样的步骤、同样的顺序。</text>
+
+          <text x="470" y="34" fill="#FFFFFF" font-weight="700">高判断力</text>
+          <text x="470" y="52" fill="#9FB4C8">通往答案有多种可行路径</text>
+          <rect x="560" y="70" width="180" height="38" rx="8" fill="#E8835A"/>
+          <text x="585" y="94" fill="#FFFFFF">任务到达</text>
+          <g fill="#1B3A57" stroke="rgba(255,255,255,.18)">
+            <rect x="450" y="150" width="140" height="38" rx="8"/><rect x="610" y="150" width="140" height="38" rx="8"/><rect x="770" y="150" width="110" height="38" rx="8"/>
+            <rect x="450" y="215" width="140" height="38" rx="8"/><rect x="610" y="215" width="140" height="38" rx="8"/><rect x="770" y="215" width="110" height="38" rx="8"/>
+          </g>
+          <g fill="#D8E6F2" font-size="11">
+            <text x="465" y="174">阅读文档</text><text x="625" y="174">查询系统</text><text x="780" y="174">核查政策</text>
+            <text x="465" y="239">核对数据</text><text x="620" y="239">提请复核</text><text x="780" y="239">修正思路</text>
+          </g>
+          <g stroke="#9FB4C8" marker-end="url(#arr3)">
+            <line x1="600" y1="108" x2="520" y2="148"/><line x1="650" y1="108" x2="680" y2="148"/><line x1="700" y1="108" x2="820" y2="148"/>
+            <line x1="520" y1="188" x2="520" y2="213"/><line x1="680" y1="188" x2="680" y2="213"/><line x1="820" y1="188" x2="820" y2="213"/>
+          </g>
+          <rect x="560" y="275" width="220" height="38" rx="8" fill="#E8835A"/>
+          <text x="585" y="299" fill="#FFFFFF">给出答案并附理由</text>
+          <g stroke="#9FB4C8" marker-end="url(#arr3)"><line x1="520" y1="253" x2="600" y2="273"/><line x1="680" y1="253" x2="680" y2="273"/><line x1="820" y1="253" x2="760" y2="273"/></g>
+          <text x="470" y="323" fill="#9FB4C8">智能体根据所发现的情况选择路径。</text>
+        </g>
+      </svg>
+      <figcaption><b>图 3（重绘）。</b>确定性工作流与高判断力智能体的对比。</figcaption>
+    </figure>
+
+    <div class="checklist">
+      <div class="mini-card">
+        <h4>技术形态：智能体能胜任吗？</h4>
+        <ul class="tight">
+          <li><b>跨系统编排：</b>任务跨越多个步骤与系统，步骤之间需要逻辑推理衔接。</li>
+          <li><b>专业判断力：</b>每个个案需要结合上下文、模糊信息或政策解读，而非遵循固定规则。</li>
+          <li><b>可引导性：</b>已有书面 SOP、政策或模板来引导智能体；若没有，业务专家能否在数天内写出。</li>
+          <li><b>输出可验证：</b>输出结构化、可核验（报告、申报、抽取结果、决策备忘录）。</li>
+          <li><b>任务可定义：</b>能用一句话分别讲清触发条件、输入、以及"完工状态"。</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>商业形态：值得立项吗？</h4>
+        <ul class="tight">
+          <li><b>商业价值：</b>存在业务关心的可量化结果（成本、周期、产能、营收、风险）。</li>
+          <li><b>体量与频次：</b>计入单案成本后，吞吐与频次足以越过 ROI 门槛。</li>
+          <li><b>错误容忍度：</b>流程能容忍智能体的错误模式，或所需人工复核与控制已界定。</li>
+          <li><b>补偿性控制：</b>多层防御（双人复核、对账、认证），使单点漏检不至于穿透到最终结果。</li>
+          <li><b>持久生命力：</b>一年后仍有价值，不会在短期内被模型原生能力覆盖。</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure class="figure">
+      <svg viewBox="0 0 900 460" role="img" aria-label="用例在技术与商业契合度上的象限落位">
+        <g font-family="system-ui,sans-serif" font-size="12" fill="#D8E6F2">
+          <line x1="120" y1="40" x2="120" y2="380" stroke="#9FB4C8" stroke-width="1.5"/>
+          <line x1="120" y1="380" x2="860" y2="380" stroke="#9FB4C8" stroke-width="1.5"/>
+          <text x="40" y="60" fill="#9FB4C8">高</text><text x="40" y="375" fill="#9FB4C8">低</text>
+          <text x="30" y="220" fill="#9FB4C8" transform="rotate(-90 30 220)">商业契合度</text>
+          <text x="180" y="410" fill="#9FB4C8">低</text><text x="800" y="410" fill="#9FB4C8">高</text>
+          <text x="430" y="430" fill="#9FB4C8">技术契合度</text>
+          <rect x="140" y="60" width="350" height="150" rx="12" fill="#16304A" stroke="rgba(255,255,255,.18)"/>
+          <text x="160" y="95" fill="#FFFFFF" font-weight="700" font-size="15">智能体候选：先验证技术可行性</text>
+          <text x="160" y="125" fill="#E8B86D">注意</text>
+          <text x="160" y="148" fill="#D8E6F2">承诺投入前，先确认推理与判断</text>
+          <text x="160" y="166" fill="#D8E6F2">优于规则或机器人式自动化。</text>
+          <text x="160" y="190" fill="#9FB4C8">风险：过度工程化。</text>
+          <rect x="510" y="60" width="330" height="150" rx="12" fill="#E8835A"/>
+          <text x="530" y="100" fill="#FFFFFF" font-weight="700" font-size="16">最高优先级构建</text>
+          <text x="530" y="128" fill="#FFFFFF">两个维度都高。</text>
+          <rect x="140" y="230" width="350" height="130" rx="12" fill="#10243A" stroke="rgba(255,255,255,.12)"/>
+          <text x="160" y="270" fill="#9FB4C8" font-weight="700" font-size="15">暂缓</text>
+          <text x="160" y="296" fill="#9FB4C8">两个维度都低。</text>
+          <rect x="510" y="230" width="330" height="130" rx="12" fill="#16304A" stroke="rgba(255,255,255,.18)"/>
+          <text x="530" y="265" fill="#FFFFFF" font-weight="700" font-size="15">智能体候选：先验证商业可行性</text>
+          <text x="530" y="295" fill="#E8B86D">注意</text>
+          <text x="530" y="318" fill="#D8E6F2">配齐恰当的人工在环控制，</text>
+          <text x="530" y="336" fill="#D8E6F2">规模化前先找到可复制性。</text>
+        </g>
+      </svg>
+      <figcaption><b>图 4（重绘）。</b>用例在技术契合度 × 商业契合度网格中的落位。</figcaption>
+    </figure>
+
+    <h3>检查点 2：是否已具备开工条件？</h3>
+    <p>用例可能具备智能体形态且价值很高，却仍未就绪。这道关卡审视构建所需的依赖；下列每一项必须到位、或已锁定明确日期，之后才分派专职团队。</p>
+    <ul class="tight">
+      <li class="star-item"><b>系统与环境：</b>源系统与 API 已点名，凭证与网络路径已确认，具备与生产镜像的测试环境。</li>
+      <li><b>流程沉淀：</b>现行 SOP、成文决策逻辑，以及资深专家凭直觉处理的边缘案例。</li>
+      <li><b>数据访问：</b>对生产真实数据的只读访问，最好具备快照能力，使评测可基于快照而非手工挑选的历史案例。</li>
+      <li><b>关键人员：</b>拥有争议裁决权的业务 DRI、有固定周度复核时间的 SME、能构建部署连接器的工程师、能排障的高管发起人，以及准备好接纳新工作方式的团队。</li>
+      <li class="star-item"><b>安全与合规：</b>审批路径已识别并尽早启动，与构建并行推进，而非拖到上线时。</li>
+    </ul>
+    <p>大部分排期风险都潜伏在这份清单里。第一天就发起权限申请、环境开通、安全与架构评审——它们往往依赖其他团队，耗时常超过编码本身。具备形态但未就绪的用例进入<b>暂缓（Delay）</b>，并附一份待补齐清单。</p>
+  </div>
+</section>
+
+<!-- ============ 阶段二 ============ -->
+<section class="card" id="phase2">
+  <div class="phase-head">
+    <span class="phase-tag">阶段二</span>
+    <h2>发现与设计</h2>
+    <p class="phase-sub">现状发现与方案设计交织进行、相互磨砺。</p>
+  </div>
+
+  <div class="step" id="step02">
+    <div class="step-top"><span class="step-num">02</span><h3>发现现状</h3></div>
+    <p>多数企业里，当下工作怎么做的知识并未成文；即便成文，也常已过时，掌握在时间紧张的人手中。具备以下条件时调研推进最快：定义清晰的 SOP、明确的边缘案例、一位能拍板矛盾信息的业务 DRI、有固定复核时间的 SME，以及可供分析的会话录屏。</p>
+    <p>把调研组织成 SME 与工程师共同参与的系列深度研讨会：端到端观察流程，逐一捕获步骤、所用系统与工具。同时记录基准度量——吞吐量、周期、错误率以及团队采用的质量指标——作为该用例的价值基线。</p>
+    <p>研讨会产出<b>智能体需求文档（ARD）</b>，性质类似 PRD，但面向智能体扩展，涵盖：业务痛点与影响、现状流程、拟定职责边界、护栏与人工复核、评估与成功标准、安全与治理、角色风险与排期。</p>
+    <div class="notice">实战贴士：调研第一天就起草 ARD，哪怕多数章节还是空白。草稿里的缺口正是每场深访的议程，比开放式访谈更高效；草稿也能早期暴露范围是过窄难以规模化，还是过宽技术上不可行。</div>
+  </div>
+
+  <div class="step" id="step03">
+    <div class="step-top"><span class="step-num">03</span><h3>设计智能体架构</h3></div>
+    <p>从调研得到的现状流程出发，然后对流程进行重塑：引入智能体之后，理想的端到端流程应该是什么样？有些步骤会消失，有些会新增，流向本身也可能改变。尽早规划新流程如何与依赖它的上下游流程嵌合。</p>
+    <p>目标态要划清：哪些步骤交给智能体、哪些留在人工、人员的工作如何变化、在哪个环节人工复核、智能体无法处理的个案如何降级升级。描述颗粒度要与现状一致，便于 SME 把两张图左右并置，确认今天的操作没有一项被遗漏。</p>
+    <p>随后为该流程设计架构：触发机制、工具、决策点、升级链路，以及宏观任务如何拆分为子智能体与工具。可参考 <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">《构建高效智能体》</a> 中首选的可组合模式。</p>
+  </div>
+
+  <div class="step" id="step04">
+    <div class="step-top"><span class="step-num">04</span><h3>设计平台底座</h3></div>
+    <p>平台包含把智能体接入企业系统的 MCP 服务、智能体运行时，以及周边支撑基础设施。首个项目里这些组件与用例并行设计；此后平台沉淀复用，同一业务单元的新智能体在其上构建，不必重新设计。</p>
+    <div class="notice">实战贴士：集中式共享平台——共享运行时与 MCP 网关——能显著缩短每个智能体的搭建时间。一个企业或业务单元一套平台运转良好；每个用例另搞一套烟囱式平台则得不偿失。</div>
+    <ul class="tight">
+      <li><b>MCP 服务：</b>列出每步所需读写，按源系统归类（通常一个源系统一个服务），围绕任务设计工具，而非照搬每个 API 端点。参见 <a href="https://www.anthropic.com/engineering/writing-tools-for-agents" target="_blank" rel="noopener">《为智能体编写高效工具》</a>。</li>
+      <li><b>智能体运行时：</b>智能体运转与工具执行的沙箱环境；设计须考虑隔离、凭据处理与网络访问。参见 <a href="https://code.claude.com/docs/en/agent-sdk/secure-deployment" target="_blank" rel="noopener">《安全部署 AI 智能体》</a>。</li>
+      <li><b>支撑基础设施：</b>容器生命周期管理、会话状态存储、可观测性。前期搭稳可减少后期投产调试。</li>
+    </ul>
+    <p>托管方式可选厂商托管服务、第三方提供，或企业自持基础设施。决策通常跟随既有约束——数据可驻留何处、平台团队现有技术栈、移交后由谁运维——而非智能体本身。</p>
+  </div>
+
+  <div class="step priority" id="step05">
+    <div class="step-top"><span class="step-num">05</span><h3><span class="star">★</span> 锁定验收标准</h3></div>
+    <p>这是审批方判定智能体的全部依据，涵盖价值、风险与功能最关键的要素：</p>
+    <ul class="tight">
+      <li><b>准确性指标：</b>度量方式，含抽样覆盖率与回归测试方案。</li>
+      <li><b>致命关键错误：</b>与风控合规共同锁定的短清单——绝不可犯、或必须被拦截的错误；风险分层后可按层级设定差异化准确率目标。</li>
+      <li><b>人机协同复核点：</b>针对高风险或不可逆操作的护栏。</li>
+      <li><b>权限边界：</b>可读的系统与数据、可写的范围，以及仅限人工的部分。</li>
+      <li><b>交互规范：</b>触发入口、用户在何处查看输出、如何干预或推翻。</li>
+      <li><b>商业成果度量：</b>领先指标与滞后指标，以及各自基线获取方式。</li>
+    </ul>
+    <p>开工前就要与未来拥有签字权的团队以书面形式达成一致。早期质量目标可视为初始假设，在真实数据上完成实证后再校准；随后在进入生产测试前<b>锁定目标</b>——验收线持续漂移，是上线延期的常见主因。约定的验收线是上线的门禁，而不是技术天花板：上线后团队仍可持续精进。</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 900 320" role="img" aria-label="结果出来后定验收线与设计阶段就约定验收线对比">
+        <g font-family="system-ui,sans-serif" font-size="12" fill="#D8E6F2">
+          <text x="60" y="34" fill="#FFFFFF" font-weight="700">结果出来后才定验收线</text>
+          <text x="60" y="56" fill="#9FB4C8">审批方先看结果，再抬高门槛</text>
+          <text x="60" y="74" fill="#9FB4C8">或抛出此前未讨论的边缘案例。</text>
+          <line x1="80" y1="120" x2="380" y2="120" stroke="#E8B86D" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="300" y="110" fill="#E8B86D">验收线</text>
+          <rect x="140" y="150" width="70" height="120" fill="#5A6B7A"/>
+          <text x="120" y="290" fill="#9FB4C8">智能体结果</text>
+          <text x="240" y="170" fill="#FFFFFF">目标不断上移；</text>
+          <text x="240" y="190" fill="#D8E6F2">每次达标后，团队都被</text>
+          <text x="240" y="210" fill="#D8E6F2">打回继续爬山调优。</text>
+
+          <line x1="480" y1="90" x2="860" y2="90" stroke="rgba(255,255,255,.15)"/>
+          <text x="500" y="34" fill="#FFFFFF" font-weight="700">设计阶段就约定验收线</text>
+          <text x="500" y="56" fill="#9FB4C8">基于明确需求与当下流程精度</text>
+          <text x="500" y="74" fill="#9FB4C8">设定的门槛。</text>
+          <line x1="500" y1="150" x2="860" y2="150" stroke="#E8B86D" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="720" y="140" fill="#E8B86D">验收线</text>
+          <rect x="540" y="160" width="70" height="110" fill="#5A6B7A"/>
+          <rect x="560" y="138" width="50" height="24" rx="12" fill="#E8835A"/>
+          <text x="572" y="155" fill="#FFFFFF" font-size="11">放行</text>
+          <g fill="#D8E6F2">
+            <text x="660" y="120">第 2 步 · 与签核方商定标准</text>
+            <text x="660" y="160">第 3 步 · 对照门槛收集证据</text>
+            <text x="660" y="200">第 4 步 · 仅作过 / 不过决断</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption><b>图 5（重绘）。</b>结果出来后才定线，与设计阶段就锁定线的对比。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 阶段三 ============ -->
+<section class="card" id="phase3">
+  <div class="phase-head">
+    <span class="phase-tag">阶段三</span>
+    <h2>构建、评测与生产实证</h2>
+    <p class="phase-sub">搭原型、建评测集、爬山调优、搭生产环境，并与现有团队影子并跑。</p>
+  </div>
+
+  <div class="step" id="step06">
+    <div class="step-top"><span class="step-num">06</span><h3>构建智能体原型</h3></div>
+    <p>以 SOP 与 ARD 为依据搭出零号原型。原型汇集核心构件：系统提示词、承载业务实操能力的技能、连通企业系统的工具，以及供检索的知识库。这些正是后续爬山阶段重点打磨的原语。</p>
+    <div class="notice">实战贴士：SME 对可交互原型给反馈，远比审阅书面规范快；发起人也能早期看到实质进展。收到 SME 对演示的反馈后，再在选定运行时上构建首个正式版本。</div>
+  </div>
+
+  <div class="step" id="step07">
+    <div class="step-top"><span class="step-num">07</span><h3><span class="star">★</span> 建立评测集</h3></div>
+    <p>用<b>黄金数据集</b>衡量智能体：一组真实案例，包含智能体看到的输入与应产出的标准输出。评测数据越贴近生产越好——智能体从它真正要做的工作中学习；长期在偏离生产的数据上构建，表现就会长期次优。最佳起点是对智能体读取的每个生产系统、拉取某一完整时段的全量快照，而非 SME 手工挑选导出的零散历史案例。</p>
+    <div class="notice">实战贴士：基于生产快照构建评测集，通过与生产同构的 Mock MCP 服务提供数据。评测数据与 Mock 形态忠实于生产时，晋级投产与上线时的意外会少得多。</div>
+    <p>真实生产数据省去了先在离线历史数据上爬山、撞上真实数据再返工的中间弯路，也把生产环境搭建前置。它还把 SME 的精力从手工造测试用例中解放出来，聚焦复核输出、标出错处、用大白话给出应有做法。搭一个轻量复核界面，让 SME 不碰代码即可标注；背后是评估基架：一条命令跑完全部案例、打分并出报表，使每一轮可与上一轮对比。智能体把反馈转成提示词或技能的修改提议交工程师复核；每个被纠正的错题沉淀为新评测用例。</p>
+    <p>若早期拿不到生产只读权限，可从带 SME 推理标注的历史案例起步。这能让构建先跑起来，但通常把更多压力转移到影子模式，因为历史记录偏向常见路径、很少保留推导过程。合成数据不应在初级原型之后继续依赖；保留真实混乱度的清洗脱敏历史数据是更好的退路。</p>
+    <ul class="tight">
+      <li class="star-item"><b>冻结智能体视角的原始输入：</b>不做预处理美化或挑选——生产数据乱，评测数据就同样乱。</li>
+      <li><b>复刻生产比例：</b>常见路径、边缘案例、已知高难变体，按当下真实分布配比。</li>
+      <li><b>保留推导理由而非仅留标签：</b>没有推理上下文的对错标签只说明错了，给不出修复线索。</li>
+      <li><b>版本化并锁定测试集：</b>对着冻结版本爬山；新用例进入下一版。若标准答案本身有误需订正，对比两次运行前先对齐，确保分数变化反映智能体能力而非题库漂移。</li>
+      <li class="star-item"><b>保留盲测集：</b>反复改提示词与技能容易让智能体过拟合评测集而非任务；封存一组不参与爬山的案例，每次发布前校验。</li>
+      <li><b>敏感数据处理先行共识：</b>任何生产数据流动前，先就敏感数据处理方式达成书面一致。</li>
+    </ul>
+    <p>把阶段二的验收标准转成评分器：有确定答案的用代码硬比对，需要主观裁量的用模型按 SME 撰写的评分标准打分（并由 SME 抽检）。评分器按错误代价加权——多数强监管流程里，漏报代价远高于误报。参见 <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">《揭秘 AI 智能体评测》</a>。</p>
+  </div>
+
+  <div class="step" id="step08">
+    <div class="step-top"><span class="step-num">08</span><h3><span class="star">★</span> 在评测集上爬山调优</h3></div>
+    <p>爬山是迭代打磨指令、持续提升基准表现，直到达到验收标准的过程。典型迭代：</p>
+    <ol class="rules">
+      <li><b>跑全量测试：</b>运行全部案例，每个案例最好多次试验。</li>
+      <li><b>审查调用轨迹：</b>SME 审视输出与完整转录——工具调用、推理、中间结果——识别走对与走偏的步骤。</li>
+      <li><b>聚类失败模式：</b>批量解析大量轨迹与批注，提炼根因并聚成典型簇（如校验前提前退出、选错工具）。优先修最高频模式，而非最新个案。先聚类再修补，保证智能体适配端到端流程，而非对单个案例过拟合。</li>
+      <li><b>修补核心原语：</b>改系统提示词、工具或技能以关闭该缺陷模式，再全量复跑，确认已修复且没有其他回退。</li>
+    </ol>
+    <p>有时被修正的反而是标准答案：理赔审核员最初把某单标为通过，智能体却基于上季度新政策准确拒赔——复核后证明智能体正确。实行版本化发布，使哪个版本产出哪组指标有迹可循；在黄金集上达标前持续迭代。事前设定调优预算与终止规则——每次全量跑都消耗推理与评分器，长链路智能体成本累加很快。日常小步快跑可用小子集快速摸底，关键修改再发起全量评测。</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 900 330" role="img" aria-label="爬山闭环与版本化发布逼近验收线">
+        <defs>
+          <marker id="arr6" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9FB4C8"/></marker>
+        </defs>
+        <g font-family="system-ui,sans-serif" font-size="12" fill="#D8E6F2">
+          <rect x="40" y="40" width="170" height="60" rx="10" fill="#16304A" stroke="rgba(255,255,255,.18)"/>
+          <text x="58" y="64" fill="#FFFFFF" font-weight="700">1 · 跑全量测试</text>
+          <text x="58" y="84" fill="#9FB4C8">每案多次试验</text>
+          <line x1="210" y1="70" x2="270" y2="70" stroke="#9FB4C8" marker-end="url(#arr6)"/>
+          <rect x="275" y="40" width="170" height="60" rx="10" fill="#16304A" stroke="rgba(255,255,255,.18)"/>
+          <text x="293" y="64" fill="#FFFFFF" font-weight="700">2 · 审查轨迹</text>
+          <text x="293" y="84" fill="#9FB4C8">标出走偏的步骤</text>
+          <line x1="360" y1="100" x2="360" y2="160" stroke="#9FB4C8" marker-end="url(#arr6)"/>
+          <rect x="275" y="165" width="170" height="60" rx="10" fill="#16304A" stroke="rgba(255,255,255,.18)"/>
+          <text x="293" y="189" fill="#FFFFFF" font-weight="700">3 · 聚类失败模式</text>
+          <text x="293" y="209" fill="#9FB4C8">先修最高频模式</text>
+          <line x1="275" y1="195" x2="215" y2="195" stroke="#9FB4C8" marker-end="url(#arr6)"/>
+          <rect x="40" y="165" width="170" height="60" rx="10" fill="#E8835A"/>
+          <text x="58" y="189" fill="#FFFFFF" font-weight="700">4 · 修补原语</text>
+          <text x="58" y="209" fill="#FFFFFF">提示词 / 工具 / 技能</text>
+          <line x1="125" y1="165" x2="125" y2="102" stroke="#E8B86D" stroke-dasharray="5 4" marker-end="url(#arr6)"/>
+          <text x="60" y="255" fill="#9FB4C8">先聚类再修补，使智能体适配端到端流程而非个案。</text>
+
+          <text x="560" y="40" fill="#FFFFFF" font-weight="700">版本化发布</text>
+          <line x1="560" y1="80" x2="860" y2="80" stroke="#E8B86D" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="760" y="70" fill="#E8B86D">验收线</text>
+          <g fill="#5A6B7A">
+            <rect x="560" y="220" width="34" height="50"/><rect x="605" y="205" width="34" height="65"/><rect x="650" y="190" width="34" height="80"/>
+            <rect x="695" y="175" width="34" height="95"/><rect x="740" y="160" width="34" height="110"/>
+          </g>
+          <rect x="785" y="150" width="34" height="120" fill="#E8835A"/>
+          <text x="556" y="292" fill="#9FB4C8">v0</text><text x="781" y="292" fill="#9FB4C8">v5</text>
+          <text x="600" y="312" fill="#9FB4C8">原型 · 爬山（数据仅为示意）</text>
+        </g>
+      </svg>
+      <figcaption><b>图 6（重绘）。</b>爬山闭环与版本化发布逼近验收线。</figcaption>
+    </figure>
+  </div>
+
+  <div class="step" id="step09">
+    <div class="step-top"><span class="step-num">09</span><h3>搭建生产环境</h3></div>
+    <p>智能体在黄金集上达标后，把技术栈推进到生产。内部实施团队：</p>
+    <ul class="tight">
+      <li>把测试验证过的 MCP 服务、容器与运行时部署到生产；</li>
+      <li>把各工具重定向到生产级记录系统，并注入生产凭证；</li>
+      <li>与周边上下游系统集成——工单、审批流、文档资产库等；</li>
+      <li>落地触发流：定时轮询、上游事件驱动，或用户实时发起；</li>
+      <li>部署人机交互界面，供用户与复核专家查阅结果并介入；</li>
+      <li>激活阶段二约定的身份、访问控制与权限边界。</li>
+    </ul>
+    <p>环境就绪后立即跑一次生产冒烟测试，验证智能体能打通每个工具并走通一个完整案例。</p>
+  </div>
+
+  <div class="step" id="step10">
+    <div class="step-top"><span class="step-num">10</span><h3><span class="star">★</span> 生产影子运行</h3></div>
+    <p>生产技术栈就位后，让智能体接收实时真实流量，与现有流程并行运转，但结果仅记录、不回写不生效。SME 用同一套标准对人工结果与智能体结果盲测打分。影子模式暴露的任何偏差都回流黄金集，团队继续爬山。影子模式还能在上线前建立置信度、测算成本与延迟，并暴露出测试环境里不可能出现的集成偶发问题。</p>
+    <div class="notice">实战贴士：尽早进入生产影子模式。爬山可在影子期间同步进行，减少甚至免去在静态快照上调优的中间过程；同时把真实个案持续沉淀进静态评测集。</div>
+  </div>
+</section>
+
+<!-- ============ 阶段四 ============ -->
+<section class="card" id="phase4">
+  <div class="phase-head">
+    <span class="phase-tag">阶段四</span>
+    <h2>上线</h2>
+  </div>
+
+  <div class="step" id="step11">
+    <div class="step-top"><span class="step-num">11</span><h3>完成上线签核</h3></div>
+    <p>走到这一步，上线决断应已接近确定性动作：验收标尺在阶段二已书面冻结，支撑证据也在阶段三影子模式中采集齐备。团队基于证据包提请 Go/No-go 决议，由业务发起人与所需风控合规干系人共同完成签核。</p>
+    <p>这一阶段仍有两种常见致命阻碍：</p>
+    <ul class="tight">
+      <li><b>决策权属模糊、缺乏唯一定夺者：</b>多个部门各握一部分话语权，互相观望，决策陷入停滞。</li>
+      <li><b>运维尚未就绪：</b>没有明确负责人、回滚触发机制或受训团队；受监管行业里，合规制度文本可能尚未同步新流程。</li>
+    </ul>
+    <p>这正印证了为何要在阶段二就与合适干系人提前锁定验收标准：最终关头，审批方是在用自己定的标准、核验自己要求提供的证据。</p>
+  </div>
+</section>
+
+<!-- ============ 阶段五 ============ -->
+<section class="card" id="phase5">
+  <div class="phase-head">
+    <span class="phase-tag">阶段五</span>
+    <h2>持续运营</h2>
+    <p class="phase-sub">与前四阶段不同，本阶段直到智能体退役才结束。</p>
+  </div>
+
+  <div class="step" id="step12">
+    <div class="step-top"><span class="step-num">12</span><h3>规划推广</h3></div>
+    <p>决断推广方式：一次性全量切换、按业务子品类分阶段切入，或先跑有时限的先导试点。分阶段推广时，从影子模式表现最好的品类切入，再稳步放大覆盖面。人工复核比例同样渐进下调：多数监管领域智能体投产初期需人工全量盯防，再依与业务风控达成的阶梯协议逐步缩小抽检样本。</p>
+    <ul class="tight">
+      <li class="star-item"><b>割接与回滚：</b>上线前制定割接方案，妥善处理在途存量；定义足够具象的回滚触发条件，让一线值班者无需拉会即可执行。</li>
+      <li><b>人员培训：</b>讲清智能体能做什么、不能做什么、如何升级上报、如何推翻；要让一线明白，人工纠偏或推翻是设计的预期行为，而非故障。</li>
+      <li><b>变革管理：</b>单靠培训不够。面向每类岗位讲透为何该用它：卸下哪些枯燥包袱、日常体验改善什么、哪些决策权仍在本人手中。</li>
+    </ul>
+  </div>
+
+  <div class="step" id="step13">
+    <div class="step-top"><span class="step-num">13</span><h3>持续维护</h3></div>
+    <p>上线前指定负责人——通常是用例技术负责人与 SME 负责人联袂。负责人持续更新运行手册、评测集、提示词与回滚预案，使构建团队撤出后，其他工程师仍能独立接盘并安全修改。把智能体纳入企业既有发布流程：提示词、工具或模型的变更，都要经同行评审、评测集回归、分阶段灰度，与其他生产系统同等严密。</p>
+    <p>上线后，负责人严守两项核心职责：</p>
+    <ul class="tight">
+      <li class="star-item"><b>持续度量：</b>对生产输出做比例抽检质检；每次变更（含基座模型升级）跑回归评测；对行为漂移与单案成本设告警阈值。复核员发现误判即注入黄金集，使下次迭代覆盖该盲区。评测集齐备后，模型升级就从重大专项降为例行日常更新。</li>
+      <li class="star-item"><b>与业务 SOP 同步：</b>流程变更时同步更新智能体指令，杜绝新旧两套规则并存；反向同理，构建中 SME 的每次裁决反哺回 SOP，最终让企业同时收获更强的智能体与更精纯的业务规范。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 资产 ============ -->
+<section class="card" id="assets">
+  <h2>可复用的流程，是与智能体同等重要的产出</h2>
+  <p>投产的智能体只是产物之一。沿闭环沉淀下来的还有：</p>
+  <div class="grid">
+    <div class="tile"><span class="no">A1</span><h3>优先级检查框架</h3><p>双关卡筛选与四路径需求池模型。</p></div>
+    <div class="tile"><span class="no">A2</span><h3>MCP 服务资产</h3><p>按源系统归类的可复用连接器。</p></div>
+    <div class="tile"><span class="no">A3</span><h3>运行时底座</h3><p>带沙箱与治理的执行基础。</p></div>
+    <div class="tile"><span class="no">A4</span><h3>评测套件</h3><p>贴近生产的黄金集、评分器、盲测集。</p></div>
+    <div class="tile"><span class="no">A5</span><h3>验收标准体系</h3><p>书面锁定的标准与致命错误清单。</p></div>
+    <div class="tile"><span class="no">A6</span><h3>运维手册</h3><p>运营、升级与回滚流程。</p></div>
+    <div class="tile"><span class="no">A7</span><h3>跑通过闭环的团队</h3><p>完整走过一轮、理解方法论的技术与业务团队。</p></div>
+  </div>
+  <p>编码本身很少是工期长板。环境开通、系统访问、专家档期、范围界定与签核才是。缩短长板的办法是：开工前核查技术就绪度、从制度上保障 SME 的时间配额、并提前与审批方商定验收标准。</p>
+</section>
+
+<div class="foot">
+  <b>Copyright © 2026 CHQ Company. All rights reserved.</b><br>
+  整理与架构：Richard Chen · 基于 Anthropic 公开前线工程文章的结构化编译，非 Anthropic 官方产品。<br>
+  原文著作权归原作者与 Anthropic 所有。参见 <a href="appendix/legal.html">改编与版权说明</a> 与 <a href="appendix/sources.html">来源</a>。
+</div>
+
+</main>
+</div>
+
+<script src="assets/js/auth.js"></script>
+<script>CHQAuth.requireAuth();</script>
+<script src="assets/js/nav.js"></script>
+</body>
+</html>
